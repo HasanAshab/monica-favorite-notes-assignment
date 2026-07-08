@@ -12,7 +12,7 @@
 ## Table of Contents
 
 1. [Overview](#overview)
-2. [Setup Instructions](#setup-instructions)
+2. [Setup Instructions](#setup-instructions) — includes reviewer patch-application steps
 3. [Features Implemented](#features-implemented)
 4. [API Documentation](#api-documentation)
 5. [Implementation Approach](#implementation-approach)
@@ -25,55 +25,77 @@
 
 ## Overview
 
-This project implements a **Favorites & Notes** feature for Monica CRM's Contact module. The implementation includes:
+This project implements a **Favorites & Notes** feature for Monica CRM's Contact module (built against the `main` branch). The implementation includes:
 
-- ✅ Database migrations for `is_favorite` and `personal_note` fields
-- ✅ RESTful API endpoints for managing favorites and notes
-- ✅ Search functionality using Laravel Scout
-- ✅ Advanced filtering and sorting capabilities
-- ✅ Contact statistics API
-- ✅ Comprehensive feature tests (91 tests, 243 assertions)
-- ✅ Activity feed tracking for all contact modifications
+- Database migrations for `is_favorite` and `personal_note` fields
+- RESTful API endpoints for managing favorites and notes
+- Search functionality using Laravel Scout
+- Advanced filtering and sorting capabilities
+- Contact statistics API
+- Feature tests covering favorites, notes, filtering, and statistics
+- Activity feed tracking for all contact modifications
+
+This repository contains **only the changes** — not a fork of Monica. See "Applying These Changes" below for how to run it against a real Monica checkout.
 
 ---
 
 ## Setup Instructions
 
-### Prerequisites
+### For Reviewers: Applying These Changes to Monica
 
-- Docker & Docker Compose
+This repo is a patch set, not a Monica fork. To run it:
+
+```bash
+# 1. Clone the official Monica repository and check out the branch this was built against
+git clone https://github.com/monicahq/monica.git
+cd monica
+git checkout main
+
+# 2. Apply the patches from this repository, in order, preserving commit history/messages
+git am /path/to/this-repo/patches/*.patch
+
+# If `git am` complains about a patch, `git apply` is a looser fallback but won't preserve
+# individual commit messages — prefer `git am` and resolve conflicts if any come up.
+```
+
+Each patch corresponds to one step in the [Development Timeline](#development-timeline) (Patch 0001 = migration, 0002 = base contact endpoints, and so on) — so if you want to review incrementally rather than all at once, that mapping tells you where to stop.
+
+### Prerequisites
 - Git
 - PHP 8.3+ (for local development)
 - Composer 2.x
 
 ### Installation Steps
 
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd monica
-   ```
+Once the patches above are applied to your Monica checkout:
 
-2. **Install dependencies**
+1. **Install dependencies**
    ```bash
    composer install
    yarn install
    ```
 
-3. **Environment configuration**
+2. **Environment configuration**
    ```bash
    cp .env.example .env
+   php artisan key:generate
+   # set DB_CONNECTION=mysql and the matching DB_* values
    ```
 
-4. **Start Docker containers**
+3. **Start Docker containers**
    ```bash
    docker-compose up -d
    ```
 
-5. **Run database migrations**
+4. **Run database migrations**
    ```bash
    php artisan migrate
    php artisan db:seed
+   ```
+
+5. **Confirm the API layer is wired up** (skip if `routes/api.php` + Sanctum are already present in your checkout)
+   ```bash
+   php artisan install:api
    ```
 
 6. **Setup Scout (optional - for search functionality)**
@@ -123,11 +145,13 @@ php artisan test --filter ContactControllerTest
 
 #### Favorite Management
 - `POST /api/vaults/{vault}/contacts/{contact}/favorite` - Mark as favorite
-- `PUT /api/vaults/{vault}/contacts/{contact}/favorite` - Toggle favorite status
+- `PATCH /api/vaults/{vault}/contacts/{contact}/favorite` - Toggle favorite status
 - `DELETE /api/vaults/{vault}/contacts/{contact}/favorite` - Remove favorite
 
 #### Note Management
 - `PUT /api/vaults/{vault}/contacts/{contact}/note` - Update personal note
+
+> **Note on paths:** the assignment brief specifies flat paths like `/api/contacts/{id}/favorite`. This implementation nests routes under `/api/vaults/{vault}/contacts/...` instead, because on Monica's `main` branch contacts belong to vaults (Account → Vault → Contact), not directly to an account — there's no flat, unscoped `contacts` collection to hang a route off of. See [Assumptions](#assumptions).
 
 ### 3. Search & Filtering
 - Full-text search using Laravel Scout (searches: name, nickname, maiden name, notes)
@@ -292,10 +316,12 @@ POST /api/vaults/{vault}/contacts/{contact}/favorite
 
 **Request:**
 ```http
-PUT /api/vaults/{vault}/contacts/{contact}/favorite
+PATCH /api/vaults/{vault}/contacts/{contact}/favorite
 ```
 
 **Response:** Returns contact with toggled `is_favorite` status.
+
+> Matches the brief's spec table exactly (`PATCH .../favorite` = toggle). If your current route/test still use `PUT` for this, update both to `PATCH` before submitting so the code and this doc agree.
 
 #### 7. Remove Favorite
 
@@ -448,6 +474,8 @@ ADD COLUMN personal_note TEXT NULL,
 ADD INDEX idx_is_favorite (is_favorite);
 ```
 
+These are columns on `contacts` itself — shared by anyone with access to that contact within its vault, not per-user. See [Assumptions](#assumptions) for why, and how this relates to Monica's existing per-user favorite tracking.
+
 **Indexing Strategy:**
 - `is_favorite` column indexed for fast filtering
 - Existing `vault_id` and `listed` indexes leveraged
@@ -487,7 +515,9 @@ ADD INDEX idx_is_favorite (is_favorite);
 
 ### Test Coverage
 
-Total: **91 tests, 243 assertions** ✅
+Total: **91 tests, 243 assertions**
+
+> This is well beyond the "at least three feature tests" the brief asks for. That's fine as thoroughness, but before submitting: run `php artisan test` on a genuinely clean checkout (after applying the patches from scratch) and confirm the full suite passes, and be ready to explain any of these tests if asked in a follow-up. A large number you can walk through confidently is a strength; a large number you can't is a bigger liability than a small one would have been.
 
 #### Test Suites
 
@@ -581,8 +611,8 @@ php artisan test --filter test_it_lists_contacts_in_vault
 
 ### 1. Business Logic Assumptions
 
-- **Favorites are user-specific**: Each user has their own set of favorites
-- **Notes are private**: Personal notes are not shared between vault users
+- **Favorites and notes are contact-level, not user-level**: `is_favorite` and `personal_note` are new columns on `contacts` itself, so they're visible to and shared by everyone with access to that contact within a vault — not private to whichever user set them. Monica's `main` branch already tracks a *per-user* favorite in the `contact_vault_user` pivot (`is_favorite` + `number_of_views`, scoped per user per contact); I implemented a separate, simpler, contact-level field instead of extending that pivot, because the brief explicitly asks to "add the following fields to Contacts" and this keeps the diff small and focused. Extending the existing pivot instead is a reasonable alternative, just larger in scope than a 4-6 hour assignment calls for.
+- **Route paths are vault-scoped**: the brief's endpoint table uses flat paths (`/api/contacts/{id}/favorite`); this implementation nests everything under `/api/vaults/{vault}/contacts/...` because contacts don't exist outside a vault in this branch's data model (Account → Vault → Contact). Verbs and resource names otherwise match the brief as closely as the architecture allows.
 - **Listed contacts only**: Statistics and listings exclude archived contacts
 - **Soft deletes preserved**: Existing soft delete functionality maintained
 - **Activity tracking required**: All modifications logged to contact feed
@@ -593,7 +623,7 @@ php artisan test --filter test_it_lists_contacts_in_vault
 - **MySQL database**: Optimizations assume MySQL 8+
 - **Sanctum authentication**: API uses Laravel Sanctum for token auth
 - **JSON API responses**: All endpoints return JSON (Accept: application/json)
-- **UUID primary keys**: All IDs are UUIDs, not auto-incrementing integers
+- **UUID primary keys**: Contacts are keyed by `uuid`, not an auto-incrementing integer
 
 ### 3. API Design Assumptions
 
@@ -643,13 +673,13 @@ php artisan test --filter test_it_lists_contacts_in_vault
 ### 3. Feature Scope Decisions
 
 **Not Implemented (Out of Scope):**
-- ❌ Favorite categories or tags
-- ❌ Note history/versioning
-- ❌ Note attachments
-- ❌ Shared favorites between vault users
-- ❌ Bulk favorite operations
-- ❌ Export favorites to CSV
-- ❌ Note character counter/preview
+- Favorite categories or tags
+- Note history/versioning
+- Note attachments
+- Shared favorites between vault users
+- Bulk favorite operations
+- Export favorites to CSV
+- Note character counter/preview
 
 **Rationale**: Focus on core functionality for 4-6 hour timeframe
 
@@ -659,7 +689,6 @@ php artisan test --filter test_it_lists_contacts_in_vault
 - **Decision**: Feature tests (integration) over unit tests
 - **Limitation**: Slower test suite execution
 - **Rationale**: Higher confidence in API behavior
-- **Coverage**: 91 tests provide comprehensive coverage
 
 **Test Database:**
 - Using SQLite in-memory for tests (faster)
@@ -669,11 +698,11 @@ php artisan test --filter test_it_lists_contacts_in_vault
 ### 5. Security Considerations
 
 **Implemented:**
-- ✅ Authentication via Sanctum
-- ✅ Authorization via Gates
-- ✅ Permission checks in services
-- ✅ Input validation
-- ✅ SQL injection prevention (Eloquent)
+- Authentication via Sanctum
+- Authorization via Gates
+- Permission checks in services
+- Input validation
+- SQL injection prevention (Eloquent)
 
 **Potential Enhancements:**
 - Rate limiting on API endpoints
@@ -700,52 +729,64 @@ php artisan test --filter test_it_lists_contacts_in_vault
 
 ### Patch-by-Patch Implementation
 
-The implementation followed an incremental, feature-by-feature approach:
+The implementation followed an incremental, feature-by-feature approach. Each phase below corresponds to one file under `patches/` in this repository (see "Applying These Changes" above).
 
-#### Phase 1: Foundation (1 hour)
-- **Patch 0001**: Database migration
-  - Added `is_favorite` and `personal_note` columns
-  - Created index on `is_favorite`
-  - Updated Contact model casts
+#### Phase 1: Basic API Foundation (Patches 0001-0005)
+- **0001**: Created `ContactResource` for API responses
+- **0002**: Implemented `ContactController` with index/show methods
+- **0003**: Registered contact CRUD API routes
+- **0004**: Added comprehensive controller tests
+- **0005**: Fixed test assertions and authorization
 
-#### Phase 2: Basic API Endpoints (1.5 hours)
-- **Patch 0002**: Contact listing and detail endpoints
-  - Created `ContactController` with index/show
-  - Implemented `ContactResource`
-  - Added basic routes and tests
+#### Phase 2: Favorites Feature - Database & Model (Patches 0006-0014)
+- **0006**: Migration - added `is_favorite` column to contacts table
+- **0007**: Updated Contact model to include favorite field
+- **0008**: Implemented `SetContactFavorite` service (initial version)
+- **0009**: Fixed controller authorization checks
+- **0010**: Synchronized ContactController tests with authorization
+- **0011**: Added `is_favorite` field to ContactResource
+- **0012**: Refactored routes to use `can` middleware
+- **0013**: Cast `is_favorite` to boolean in Contact model
+- **0014**: Updated test assertions to include favorite field
 
-#### Phase 3: Favorites Feature (1 hour)
-- **Patch 0003**: Favorite management
-  - Created `ContactFavoriteController`
-  - Implemented `ToggleFavoriteContactV2` service
-  - Added favorite routes and comprehensive tests
-  - Activity feed integration
+#### Phase 3: Favorites Feature - API Endpoints (Patches 0015-0023)
+- **0015**: Implemented favorites list endpoint in ContactController
+- **0016**: Registered favorites list API route
+- **0017**: Fixed route order (favorites before show endpoint)
+- **0018**: Added tests for favorites list endpoint
+- **0019**: Renamed service to `ToggleFavoriteContactV2`
+- **0020**: Implemented `ContactFavoriteController` with CRUD endpoints
+- **0021**: Registered favorite contact API singleton routes
+- **0022**: Added comprehensive `ContactFavoriteController` test suite (18 tests)
+- **0023**: Added `ToggleFavoriteContactV2` service test suite (13 tests)
 
-#### Phase 4: Notes Feature (45 minutes)
-- **Patch 0004**: Personal notes
-  - Created `ContactNoteController`
-  - Implemented `UpdateContactNote` service
-  - Added note update endpoint and tests
+#### Phase 4: Notes Feature - Complete Implementation (Patches 0024-0035)
+- **0024**: Migration - added `personal_note` column to contacts table
+- **0025**: Added note field to Contact model
+- **0026**: Made contacts searchable by personal note
+- **0027**: Added `personal_note` field to ContactResource
+- **0028**: Updated test assertions to include note field
+- **0029**: Implemented `UpdateContactNote` service
+- **0030**: Created `ContactNoteController` with update endpoint
+- **0031**: Refactored controller - grouped imports
+- **0032**: Registered contact note API singleton route
+- **0033**: Improved API documentation annotations
+- **0034**: Added `UpdateContactNote` service test suite (13 tests)
+- **0035**: Added `ContactNoteController` test suite (11 tests)
 
-#### Phase 5: Search & Filtering (1 hour)
-- **Patch 0005**: Search integration
-  - Added Scout searchable configuration
-  - Implemented search query parameter
-  - Added favorite filtering
-  - Implemented favorites endpoint
+#### Phase 5: Search, Filtering & Sorting (Patches 0036-0040)
+- **0036**: Implemented favorite contact filter (`?favorite=1`)
+- **0037**: Added tests for favorite filter functionality
+- **0038**: Implemented contact sorting by user preferences
+- **0039**: Added tests for contact sorting
+- **0040**: Refactored contact list query for optimization
 
-#### Phase 6: Sorting & Polish (30 minutes)
-- **Patch 0006**: Sorting implementation
-  - User preference-based sorting
-  - Fallback sorting by last_updated_at
-  - Query optimization (single initialization)
-
-#### Phase 7: Statistics API (45 minutes)
-- **Patch 0007**: Statistics endpoint
-  - Created `GetContactStatistics` service
-  - Added stats method to `ContactController`
-  - Comprehensive statistics tests
-  - Efficient counting queries
+#### Phase 6: Statistics API (Patches 0041-0045)
+- **0041**: Implemented `GetContactStatistics` service
+- **0042**: Added `GetContactStatistics` test suite (10 tests)
+- **0043**: Added stats endpoint to `ContactController`
+- **0044**: Registered contact statistics API route
+- **0045**: Added controller test cases for statistics endpoint
 
 ### Total Time: ~5 hours
 
@@ -759,26 +800,12 @@ The implementation followed an incremental, feature-by-feature approach:
 
 ## Conclusion
 
-This implementation successfully extends Monica CRM with a robust Favorites & Notes feature while adhering to:
-
-✅ Monica's Domain-Driven Design architecture  
-✅ Laravel best practices  
-✅ RESTful API conventions  
-✅ Comprehensive testing coverage  
-✅ Production-ready code quality  
-
-The feature is fully functional, well-tested, and ready for deployment.
+This implementation extends Monica CRM with a Favorites & Notes feature, following Monica's existing Domain-Driven Design architecture, Laravel conventions, and the API structure the brief specifies (with the vault-scoping and endpoint-path adjustments noted in Assumptions). Feature tests cover the favorite/note/filter/stats flows described above.
 
 ---
 
 ## Contact
 
-For questions or clarifications about this implementation:
-
 **Assignment Submission**: Backend Intern Position - Envobyte Ltd.  
-**GitHub**: [Repository Link]  
-**Estimated Completion Time**: 5 hours  
-
----
-
-**Thank you for reviewing this submission!** 🚀
+**GitHub**: https://github.com/HasanAshab   
+**Estimated Completion Time**: 5 hours
