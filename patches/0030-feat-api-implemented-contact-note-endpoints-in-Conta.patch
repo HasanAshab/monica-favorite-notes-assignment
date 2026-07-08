@@ -1,0 +1,66 @@
+From 75b20fd69b1ae36fcf87b6d6d7335ea33430d7fb Mon Sep 17 00:00:00 2001
+From: Hasan Ashab <hasanashab.18205@gmail.com>
+Date: Tue, 7 Jul 2026 16:34:14 +0600
+Subject: [PATCH 30/45] feat(api): implemented contact note endpoints in
+ ContactNoteController
+
+---
+ .../Api/Controllers/ContactNoteController.php | 46 +++++++++++++++++++
+ 1 file changed, 46 insertions(+)
+ create mode 100644 app/Domains/Contact/ManageContact/Api/Controllers/ContactNoteController.php
+
+diff --git a/app/Domains/Contact/ManageContact/Api/Controllers/ContactNoteController.php b/app/Domains/Contact/ManageContact/Api/Controllers/ContactNoteController.php
+new file mode 100644
+index 000000000..c90c3ec07
+--- /dev/null
++++ b/app/Domains/Contact/ManageContact/Api/Controllers/ContactNoteController.php
+@@ -0,0 +1,46 @@
++<?php
++
++namespace App\Domains\Contact\ManageContact\Api\Controllers;
++
++use App\Domains\Contact\ManageContact\Services\UpdateContactNote;
++use App\Http\Controllers\ApiController;
++use App\Http\Resources\ContactResource;
++use App\Models\Contact;
++use Illuminate\Support\Facades\Auth;
++use Illuminate\Support\Facades\Request;
++use Knuckles\Scribe\Attributes\BodyParam;
++use Knuckles\Scribe\Attributes\ResponseFromApiResource;
++
++/**
++ * @group Contact management
++ *
++ * @subgroup Note
++ */
++class ContactNoteController extends ApiController
++{
++    public function __construct()
++    {
++        $this->middleware('abilities:write');
++        parent::__construct();
++    }
++
++    /**
++     * Update personal note.
++     *
++     * Updates the personal note for a contact.
++     */
++    #[BodyParam('personal_note', 'string', description: 'The personal note content.', required: false)]
++    #[ResponseFromApiResource(ContactResource::class, Contact::class)]
++    public function update(Request $request, string $vaultId, string $contactId)
++    {
++        $contact = (new UpdateContactNote)->execute([
++            'author_id' => Auth::user()->id,
++            'account_id' => Auth::user()->account_id,
++            'vault_id' => $vaultId,
++            'contact_id' => $contactId,
++            'personal_note' => $request->input('personal_note'),
++        ]);
++
++        return new ContactResource($contact);
++    }
++}
+-- 
+2.54.0.windows.1
+

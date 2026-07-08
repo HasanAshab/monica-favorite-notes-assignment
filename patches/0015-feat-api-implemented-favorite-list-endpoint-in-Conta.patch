@@ -1,0 +1,48 @@
+From a1645753e63e22cedbc014289ec0b71e7c4f947a Mon Sep 17 00:00:00 2001
+From: Hasan Ashab <hasanashab.18205@gmail.com>
+Date: Tue, 7 Jul 2026 12:50:56 +0600
+Subject: [PATCH 15/45] feat(api): implemented favorite list endpoint in
+ ContactController
+
+---
+ .../Api/Controllers/ContactController.php     | 19 ++++++++++++++++++-
+ 1 file changed, 18 insertions(+), 1 deletion(-)
+
+diff --git a/app/Domains/Contact/ManageContact/Api/Controllers/ContactController.php b/app/Domains/Contact/ManageContact/Api/Controllers/ContactController.php
+index 6c8d45230..ec39634b6 100644
+--- a/app/Domains/Contact/ManageContact/Api/Controllers/ContactController.php
++++ b/app/Domains/Contact/ManageContact/Api/Controllers/ContactController.php
+@@ -20,7 +20,7 @@ class ContactController extends ApiController
+ {
+     public function __construct()
+     {
+-        $this->middleware('abilities:read')->only(['index', 'show']);
++        $this->middleware('abilities:read');
+         parent::__construct();
+     }
+ 
+@@ -66,4 +66,21 @@ class ContactController extends ApiController
+ 
+         return new ContactResource($contact);
+     }
++
++    /**
++     * List favorite contacts.
++     *
++     * Get all favorite contacts in a vault.
++     */
++    #[QueryParam('limit', 'int', description: 'A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.', required: false, example: 10)]
++    #[ResponseFromApiResource(ContactResource::class, Contact::class, collection: true)]
++    public function favorites(Vault $vault)
++    {
++        $contacts = $vault->contacts()
++            ->where('listed', true)
++            ->where('is_favorite', true)
++            ->paginate($this->getLimitPerPage());
++
++        return ContactResource::collection($contacts);
++    }
+ }
+-- 
+2.54.0.windows.1
+

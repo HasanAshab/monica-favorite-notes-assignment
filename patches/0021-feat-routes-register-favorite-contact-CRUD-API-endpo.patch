@@ -1,0 +1,47 @@
+From f6662340f61e05343b3c7fd233168aeeafc86b4d Mon Sep 17 00:00:00 2001
+From: Hasan Ashab <hasanashab.18205@gmail.com>
+Date: Tue, 7 Jul 2026 15:45:03 +0600
+Subject: [PATCH 21/45] feat(routes): register favorite contact CRUD API
+ endpoints
+
+---
+ routes/api.php | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/routes/api.php b/routes/api.php
+index 7016ddc3d..356fac76c 100644
+--- a/routes/api.php
++++ b/routes/api.php
+@@ -1,6 +1,7 @@
+ <?php
+ 
+ use App\Domains\Contact\ManageContact\Api\Controllers\ContactController;
++use App\Domains\Contact\ManageContact\Api\Controllers\ContactFavoriteController;
+ use App\Domains\Settings\ManageUsers\Api\Controllers\UserController;
+ use App\Domains\Vault\ManageVault\Api\Controllers\VaultController;
+ use Illuminate\Support\Facades\Route;
+@@ -25,7 +26,7 @@ Route::middleware('auth:sanctum')->name('api.')->group(function () {
+     Route::apiResource('vaults', VaultController::class);
+ 
+     Route::middleware('can:vault-viewer,vault')->group(function () {
+-        // Get favorite contacts
++        // favorite contacts list
+         Route::get('vaults/{vault}/contacts/favorites', [ContactController::class, 'favorites'])
+             ->name('vaults.contacts.favorites');
+ 
+@@ -33,5 +34,12 @@ Route::middleware('auth:sanctum')->name('api.')->group(function () {
+         Route::apiResource('vaults.contacts', ContactController::class)
+             ->only('index', 'show')
+             ->middlewareFor('show', 'can:contact-owner,vault,contact');
++
++        // favorite contacts management
++        Route::apiSingleton('vaults.contacts.favorite', ContactFavoriteController::class)
++            ->only('store', 'update', 'destroy')
++            ->creatable()
++            ->destroyable()
++            ->middleware('can:contact-owner,vault,contact');
+     });
+ });
+-- 
+2.54.0.windows.1
+

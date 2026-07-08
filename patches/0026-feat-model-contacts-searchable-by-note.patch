@@ -1,0 +1,24 @@
+From 8b0060183dcc30f86812f47070f4db0251abd32d Mon Sep 17 00:00:00 2001
+From: Hasan Ashab <hasanashab.18205@gmail.com>
+Date: Tue, 7 Jul 2026 16:07:11 +0600
+Subject: [PATCH 26/45] feat(model): contacts searchable by note
+
+---
+ app/Models/Contact.php | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/app/Models/Contact.php b/app/Models/Contact.php
+index d56476ad9..51692bfef 100644
+--- a/app/Models/Contact.php
++++ b/app/Models/Contact.php
+@@ -96,6 +96,7 @@ class Contact extends VCardResource
+             'middle_name' => $this->middle_name ?? '',
+             'nickname' => $this->nickname ?? '',
+             'maiden_name' => $this->maiden_name ?? '',
++            'personal_note' => $this->personal_note ?? '',
+         ]);
+     }
+ 
+-- 
+2.54.0.windows.1
+

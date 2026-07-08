@@ -1,0 +1,26 @@
+From be2ece1af4b7230c41a8e8502c7a49c6f90c8b85 Mon Sep 17 00:00:00 2001
+From: Hasan Ashab <hasanashab.18205@gmail.com>
+Date: Tue, 7 Jul 2026 16:35:25 +0600
+Subject: [PATCH 31/45] refactor(controller): grouped imports
+
+---
+ .../ManageContact/Api/Controllers/ContactNoteController.php    | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/app/Domains/Contact/ManageContact/Api/Controllers/ContactNoteController.php b/app/Domains/Contact/ManageContact/Api/Controllers/ContactNoteController.php
+index c90c3ec07..e9370b6c1 100644
+--- a/app/Domains/Contact/ManageContact/Api/Controllers/ContactNoteController.php
++++ b/app/Domains/Contact/ManageContact/Api/Controllers/ContactNoteController.php
+@@ -8,8 +8,7 @@ use App\Http\Resources\ContactResource;
+ use App\Models\Contact;
+ use Illuminate\Support\Facades\Auth;
+ use Illuminate\Support\Facades\Request;
+-use Knuckles\Scribe\Attributes\BodyParam;
+-use Knuckles\Scribe\Attributes\ResponseFromApiResource;
++use Knuckles\Scribe\Attributes\{BodyParam, ResponseFromApiResource};
+ 
+ /**
+  * @group Contact management
+-- 
+2.54.0.windows.1
+

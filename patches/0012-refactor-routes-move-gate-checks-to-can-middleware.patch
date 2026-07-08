@@ -1,0 +1,58 @@
+From ef55ba09dacccf7ddff9a1bf4bfb5a554a54fcdf Mon Sep 17 00:00:00 2001
+From: Hasan Ashab <hasanashab.18205@gmail.com>
+Date: Tue, 7 Jul 2026 12:22:58 +0600
+Subject: [PATCH 12/45] refactor(routes): move gate checks to can middleware
+
+---
+ .../ManageContact/Api/Controllers/ContactController.php     | 6 ------
+ routes/api.php                                              | 5 ++++-
+ 2 files changed, 4 insertions(+), 7 deletions(-)
+
+diff --git a/app/Domains/Contact/ManageContact/Api/Controllers/ContactController.php b/app/Domains/Contact/ManageContact/Api/Controllers/ContactController.php
+index f1f1fa7fb..6c8d45230 100644
+--- a/app/Domains/Contact/ManageContact/Api/Controllers/ContactController.php
++++ b/app/Domains/Contact/ManageContact/Api/Controllers/ContactController.php
+@@ -9,7 +9,6 @@ use App\Models\Contact;
+ use App\Models\Vault;
+ use Illuminate\Http\Request;
+ use Illuminate\Support\Facades\Auth;
+-use Illuminate\Support\Facades\Gate;
+ use Knuckles\Scribe\Attributes\{QueryParam,ResponseFromApiResource};
+ 
+ /**
+@@ -35,8 +34,6 @@ class ContactController extends ApiController
+     #[ResponseFromApiResource(ContactResource::class, Contact::class, collection: true)]
+     public function index(Request $request, Vault $vault)
+     {
+-        Gate::authorize('vault-viewer', $vault);
+-
+         // Use Scout search if search parameter is provided
+         if ($request->has('search') && $request->input('search')) {
+             $query = Contact::search($request->input('search'))
+@@ -60,9 +57,6 @@ class ContactController extends ApiController
+     #[ResponseFromApiResource(ContactResource::class, Contact::class)]
+     public function show(Vault $vault, Contact $contact)
+     {
+-        Gate::authorize('vault-viewer', $vault);
+-        Gate::authorize('contact-owner', [$vault, $contact]);
+-
+         (new UpdateContactView)->execute([
+             'account_id' => Auth::user()->account_id,
+             'vault_id' => $vault->id,
+diff --git a/routes/api.php b/routes/api.php
+index f05ffab2e..5ac2c579b 100644
+--- a/routes/api.php
++++ b/routes/api.php
+@@ -25,5 +25,8 @@ Route::middleware('auth:sanctum')->name('api.')->group(function () {
+     Route::apiResource('vaults', VaultController::class);
+ 
+     // contacts
+-    Route::apiResource('vaults.contacts', ContactController::class)->only('index', 'show');
++    Route::apiResource('vaults.contacts', ContactController::class)
++        ->only('index', 'show')
++        ->middleware('can:vault-viewer,vault')
++        ->middlewareFor('show', 'can:contact-owner,vault,contact');
+ });
+-- 
+2.54.0.windows.1
+

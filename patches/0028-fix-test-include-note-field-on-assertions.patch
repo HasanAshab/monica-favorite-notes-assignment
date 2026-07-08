@@ -1,0 +1,32 @@
+From d4df2d3a45fbfcd2994a62ee07d3e479be8dfec2 Mon Sep 17 00:00:00 2001
+From: Hasan Ashab <hasanashab.18205@gmail.com>
+Date: Tue, 7 Jul 2026 16:11:20 +0600
+Subject: [PATCH 28/45] fix(test): include note field on assertions
+
+---
+ .../ManageContact/Api/Controllers/ContactControllerTest.php     | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/tests/Unit/Domains/Contact/ManageContact/Api/Controllers/ContactControllerTest.php b/tests/Unit/Domains/Contact/ManageContact/Api/Controllers/ContactControllerTest.php
+index 7525e9862..49c9e42ad 100644
+--- a/tests/Unit/Domains/Contact/ManageContact/Api/Controllers/ContactControllerTest.php
++++ b/tests/Unit/Domains/Contact/ManageContact/Api/Controllers/ContactControllerTest.php
+@@ -54,6 +54,7 @@ class ContactControllerTest extends ApiTestCase
+                     'name' => 'John Doe',
+                     'listed' => true,
+                     'is_favorite' => false,
++                    'personal_note' => null,
+                     'created_at' => '2018-01-01T00:00:00Z',
+                     'updated_at' => '2018-01-01T00:00:00Z',
+                     'links' => [
+@@ -193,6 +194,7 @@ class ContactControllerTest extends ApiTestCase
+                 'name' => $contact->name,
+                 'listed' => true,
+                 'is_favorite' => false,
++                'personal_note' => null,
+                 'created_at' => '2018-01-01T00:00:00Z',
+                 'updated_at' => '2018-01-01T00:00:00Z',
+                 'links' => [
+-- 
+2.54.0.windows.1
+

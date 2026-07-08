@@ -1,0 +1,36 @@
+From b10f39d386039a310763f64508fb6981337e65e7 Mon Sep 17 00:00:00 2001
+From: Hasan Ashab <hasanashab.18205@gmail.com>
+Date: Tue, 7 Jul 2026 12:52:32 +0600
+Subject: [PATCH 16/45] feat(routes): register favorite contacts list API
+ endpoint
+
+---
+ routes/api.php | 14 +++++++++-----
+ 1 file changed, 9 insertions(+), 5 deletions(-)
+
+diff --git a/routes/api.php b/routes/api.php
+index 5ac2c579b..8a4444803 100644
+--- a/routes/api.php
++++ b/routes/api.php
+@@ -24,9 +24,13 @@ Route::middleware('auth:sanctum')->name('api.')->group(function () {
+     // vaults
+     Route::apiResource('vaults', VaultController::class);
+ 
+-    // contacts
+-    Route::apiResource('vaults.contacts', ContactController::class)
+-        ->only('index', 'show')
+-        ->middleware('can:vault-viewer,vault')
+-        ->middlewareFor('show', 'can:contact-owner,vault,contact');
++    Route::middleware('can:vault-viewer,vault')->group(function () {
++        // contacts
++        Route::apiResource('vaults.contacts', ContactController::class)
++            ->only('index', 'show')
++            ->middlewareFor('show', 'can:contact-owner,vault,contact');
++
++        Route::get('vaults/{vault}/contacts/favorites', [ContactController::class, 'favorites'])
++            ->name('vaults.contacts.favorites');
++    });
+ });
+-- 
+2.54.0.windows.1
+

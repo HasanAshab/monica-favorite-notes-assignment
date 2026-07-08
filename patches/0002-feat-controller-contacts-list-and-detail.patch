@@ -1,0 +1,98 @@
+From 02e839a7b3f0432f0dc5aeae6b2ac062c0d854a5 Mon Sep 17 00:00:00 2001
+From: Hasan Ashab <hasanashab.18205@gmail.com>
+Date: Mon, 6 Jul 2026 20:14:43 +0600
+Subject: [PATCH 02/45] feat(controller): contacts list and detail
+
+---
+ .../Api/Controllers/ContactController.php     | 65 +++++++++++++++++++
+ package.json                                  |  2 +-
+ 2 files changed, 66 insertions(+), 1 deletion(-)
+ create mode 100644 app/Domains/Contact/ManageContact/Api/Controllers/ContactController.php
+
+diff --git a/app/Domains/Contact/ManageContact/Api/Controllers/ContactController.php b/app/Domains/Contact/ManageContact/Api/Controllers/ContactController.php
+new file mode 100644
+index 000000000..81d0df442
+--- /dev/null
++++ b/app/Domains/Contact/ManageContact/Api/Controllers/ContactController.php
+@@ -0,0 +1,65 @@
++<?php
++
++namespace App\Domains\Contact\ManageContact\Api\Controllers;
++
++use App\Http\Controllers\ApiController;
++use App\Http\Resources\ContactResource;
++use App\Models\Contact;
++use Illuminate\Http\Request;
++use Knuckles\Scribe\Attributes\{QueryParam,ResponseFromApiResource};
++
++/**
++ * @group Contact management
++ *
++ * @subgroup Contacts
++ */
++class ContactController extends ApiController
++{
++    public function __construct()
++    {
++        $this->middleware('abilities:read')->only(['index', 'show']);
++        parent::__construct();
++    }
++
++    /**
++     * List all contacts.
++     *
++     * Get all the contacts in a vault.
++     */
++    #[QueryParam('limit', 'int', description: 'A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.', required: false, example: 10)]
++    #[QueryParam('search', 'string', description: 'Search contacts by name.', required: false, example: 'john')]
++    #[ResponseFromApiResource(ContactResource::class, Contact::class, collection: true)]
++    public function index(Request $request, string $vaultId)
++    {
++        $vault = $request->user()->account->vaults()
++            ->findOrFail($vaultId);
++
++        // Use Scout search if search parameter is provided
++        if ($request->has('search') && $request->input('search')) {
++            $query = Contact::search($request->input('search'))
++                ->where('vault_id', $vaultId)
++                ->where('listed', 1);
++        } else {
++            // without search
++            $query = $vault->contacts()->where('listed', true);
++        }
++
++        $contacts = $query->paginate($this->getLimitPerPage());
++
++        return ContactResource::collection($contacts);
++    }
++
++    /**
++     * Retrieve a contact.
++     *
++     * Get a specific contact object.
++     */
++    #[ResponseFromApiResource(ContactResource::class, Contact::class)]
++    public function show(Request $request, string $vaultId, string $contactId)
++    {
++        $vault = $request->user()->account->vaults()->findOrFail($vaultId);
++        $contact = $vault->contacts()->findOrFail($contactId);
++
++        return new ContactResource($contact);
++    }
++}
+diff --git a/package.json b/package.json
+index f427d8f1b..c584b7c0d 100644
+--- a/package.json
++++ b/package.json
+@@ -61,7 +61,7 @@
+       "prettier --write --ignore-unknown"
+     ],
+     "**/*.php": [
+-      "vendor/bin/pint"
++      "php vendor/bin/pint"
+     ]
+   },
+   "packageManager": "yarn@4.6.0"
+-- 
+2.54.0.windows.1
+

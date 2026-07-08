@@ -1,0 +1,48 @@
+From 43a161d8d26ed1ce3eef3fb9091af11c1f232ec3 Mon Sep 17 00:00:00 2001
+From: Hasan Ashab <hasanashab.18205@gmail.com>
+Date: Tue, 7 Jul 2026 10:36:34 +0600
+Subject: [PATCH 06/45] feat(migration): add is_favorite column to contacts
+ table
+
+---
+ ...3429_add_is_favorite_to_contacts_table.php | 28 +++++++++++++++++++
+ 1 file changed, 28 insertions(+)
+ create mode 100644 database/migrations/2026_07_07_043429_add_is_favorite_to_contacts_table.php
+
+diff --git a/database/migrations/2026_07_07_043429_add_is_favorite_to_contacts_table.php b/database/migrations/2026_07_07_043429_add_is_favorite_to_contacts_table.php
+new file mode 100644
+index 000000000..9032e96f4
+--- /dev/null
++++ b/database/migrations/2026_07_07_043429_add_is_favorite_to_contacts_table.php
+@@ -0,0 +1,28 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    /**
++     * Run the migrations.
++     */
++    public function up(): void
++    {
++        Schema::table('contacts', function (Blueprint $table) {
++            $table->boolean('is_favorite')->default(false);
++        });
++    }
++
++    /**
++     * Reverse the migrations.
++     */
++    public function down(): void
++    {
++        Schema::table('contacts', function (Blueprint $table) {
++            $table->dropColumn('is_favorite');
++        });
++    }
++};
+-- 
+2.54.0.windows.1
+

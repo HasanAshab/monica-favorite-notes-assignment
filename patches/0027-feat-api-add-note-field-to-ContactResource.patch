@@ -1,0 +1,24 @@
+From aa12882338014f3be2f20c3bb9ca3190d395fb28 Mon Sep 17 00:00:00 2001
+From: Hasan Ashab <hasanashab.18205@gmail.com>
+Date: Tue, 7 Jul 2026 16:08:51 +0600
+Subject: [PATCH 27/45] feat(api): add note field to ContactResource
+
+---
+ app/Http/Resources/ContactResource.php | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/app/Http/Resources/ContactResource.php b/app/Http/Resources/ContactResource.php
+index 6502c992f..e9f1ffd97 100644
+--- a/app/Http/Resources/ContactResource.php
++++ b/app/Http/Resources/ContactResource.php
+@@ -27,6 +27,7 @@ class ContactResource extends JsonResource
+             'name' => $this->name,
+             'listed' => $this->listed,
+             'is_favorite' => $this->is_favorite,
++            'personal_note' => $this->personal_note,
+             'created_at' => DateHelper::getTimestamp($this->created_at),
+             'updated_at' => DateHelper::getTimestamp($this->updated_at),
+             'links' => [
+-- 
+2.54.0.windows.1
+

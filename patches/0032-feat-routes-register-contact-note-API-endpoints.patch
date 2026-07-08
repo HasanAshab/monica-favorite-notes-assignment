@@ -1,0 +1,60 @@
+From bc59cdbc110971855a2310ea365fa60665dde71f Mon Sep 17 00:00:00 2001
+From: Hasan Ashab <hasanashab.18205@gmail.com>
+Date: Tue, 7 Jul 2026 16:36:23 +0600
+Subject: [PATCH 32/45] feat(routes): register contact note API endpoints
+
+---
+ routes/api.php | 22 +++++++++++++++-------
+ 1 file changed, 15 insertions(+), 7 deletions(-)
+
+diff --git a/routes/api.php b/routes/api.php
+index 356fac76c..275626a84 100644
+--- a/routes/api.php
++++ b/routes/api.php
+@@ -2,6 +2,7 @@
+ 
+ use App\Domains\Contact\ManageContact\Api\Controllers\ContactController;
+ use App\Domains\Contact\ManageContact\Api\Controllers\ContactFavoriteController;
++use App\Domains\Contact\ManageContact\Api\Controllers\ContactNoteController;
+ use App\Domains\Settings\ManageUsers\Api\Controllers\UserController;
+ use App\Domains\Vault\ManageVault\Api\Controllers\VaultController;
+ use Illuminate\Support\Facades\Route;
+@@ -25,21 +26,28 @@ Route::middleware('auth:sanctum')->name('api.')->group(function () {
+     // vaults
+     Route::apiResource('vaults', VaultController::class);
+ 
++    // contacts
+     Route::middleware('can:vault-viewer,vault')->group(function () {
+         // favorite contacts list
+         Route::get('vaults/{vault}/contacts/favorites', [ContactController::class, 'favorites'])
+             ->name('vaults.contacts.favorites');
+ 
+-        // contacts
++        // contacts list and detail
+         Route::apiResource('vaults.contacts', ContactController::class)
+             ->only('index', 'show')
+             ->middlewareFor('show', 'can:contact-owner,vault,contact');
+ 
+-        // favorite contacts management
+-        Route::apiSingleton('vaults.contacts.favorite', ContactFavoriteController::class)
+-            ->only('store', 'update', 'destroy')
+-            ->creatable()
+-            ->destroyable()
+-            ->middleware('can:contact-owner,vault,contact');
++        Route::middleware('can:contact-owner,vault,contact')->group(function () {
++
++            // favorite contacts management
++            Route::apiSingleton('vaults.contacts.favorite', ContactFavoriteController::class)
++                ->only('store', 'update', 'destroy')
++                ->creatable()
++                ->destroyable();
++
++            // contact notes management
++            Route::apiSingleton('vaults.contacts.note', ContactNoteController::class)
++                ->only('update');
++        });
+     });
+ });
+-- 
+2.54.0.windows.1
+

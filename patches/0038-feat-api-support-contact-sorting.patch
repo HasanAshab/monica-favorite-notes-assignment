@@ -1,0 +1,67 @@
+From 5b5a419b11e4036ad1a36f32eb99b1db82805e57 Mon Sep 17 00:00:00 2001
+From: Hasan Ashab <hasanashab.18205@gmail.com>
+Date: Tue, 7 Jul 2026 17:24:04 +0600
+Subject: [PATCH 38/45] feat(api): support contact sorting
+
+---
+ .../Api/Controllers/ContactController.php     | 32 ++++++++++++++++---
+ 1 file changed, 27 insertions(+), 5 deletions(-)
+
+diff --git a/app/Domains/Contact/ManageContact/Api/Controllers/ContactController.php b/app/Domains/Contact/ManageContact/Api/Controllers/ContactController.php
+index 060a8c385..6aefef4d2 100644
+--- a/app/Domains/Contact/ManageContact/Api/Controllers/ContactController.php
++++ b/app/Domains/Contact/ManageContact/Api/Controllers/ContactController.php
+@@ -6,6 +6,7 @@ use App\Domains\Contact\ManageContact\Services\UpdateContactView;
+ use App\Http\Controllers\ApiController;
+ use App\Http\Resources\ContactResource;
+ use App\Models\Contact;
++use App\Models\User;
+ use App\Models\Vault;
+ use Illuminate\Http\Request;
+ use Illuminate\Support\Facades\Auth;
+@@ -40,16 +41,37 @@ class ContactController extends ApiController
+             $query = Contact::search($request->input('search'))
+                 ->where('vault_id', $vault->id)
+                 ->where('listed', 1);
++
++            if ($request->has('favorite') && $request->input('favorite') == 1) {
++                $query->where('is_favorite', true);
++            }
++
++            $contacts = $query->paginate($this->getLimitPerPage());
+         } else {
+             // without search
+             $query = $vault->contacts()->where('listed', true);
+-        }
+ 
+-        if ($request->has('favorite') && $request->input('favorite') == 1) {
+-            $query->where('is_favorite', true);
+-        }
++            if ($request->has('favorite') && $request->input('favorite') == 1) {
++                $query->where('is_favorite', true);
++            }
+ 
+-        $contacts = $query->paginate($this->getLimitPerPage());
++            // Apply sorting based on user preferences
++            $column_to_order = preg_replace('/^%([a-z_]+)%.*$/', '$1', Auth::user()->name_order);
++
++            switch (Auth::user()->contact_sort_order) {
++                case User::CONTACT_SORT_ORDER_ASC:
++                    $query = $query->orderBy($column_to_order, 'asc');
++                    break;
++                case User::CONTACT_SORT_ORDER_DESC:
++                    $query = $query->orderBy($column_to_order, 'desc');
++                    break;
++                default:
++                    $query = $query->orderBy('last_updated_at', 'desc');
++                    break;
++            }
++
++            $contacts = $query->paginate($this->getLimitPerPage());
++        }
+ 
+         return ContactResource::collection($contacts);
+     }
+-- 
+2.54.0.windows.1
+

@@ -1,0 +1,47 @@
+From 34287f3c1886f2c32b12b53850108ad671b883e4 Mon Sep 17 00:00:00 2001
+From: Hasan Ashab <hasanashab.18205@gmail.com>
+Date: Tue, 7 Jul 2026 19:55:49 +0600
+Subject: [PATCH 43/45] feat(api): contact statistics endpoints implemented
+
+---
+ .../Api/Controllers/ContactController.php     | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
+
+diff --git a/app/Domains/Contact/ManageContact/Api/Controllers/ContactController.php b/app/Domains/Contact/ManageContact/Api/Controllers/ContactController.php
+index ca13fb63e..2e6e29915 100644
+--- a/app/Domains/Contact/ManageContact/Api/Controllers/ContactController.php
++++ b/app/Domains/Contact/ManageContact/Api/Controllers/ContactController.php
+@@ -2,6 +2,7 @@
+ 
+ namespace App\Domains\Contact\ManageContact\Api\Controllers;
+ 
++use App\Domains\Contact\ManageContact\Services\GetContactStatistics;
+ use App\Domains\Contact\ManageContact\Services\UpdateContactView;
+ use App\Http\Controllers\ApiController;
+ use App\Http\Resources\ContactResource;
+@@ -109,4 +110,22 @@ class ContactController extends ApiController
+ 
+         return ContactResource::collection($contacts);
+     }
++
++    /**
++     * Get contact statistics.
++     *
++     * Get statistical information about contacts in a vault.
++     */
++    public function stats(Vault $vault)
++    {
++        $statistics = (new GetContactStatistics)->execute([
++            'account_id' => Auth::user()->account_id,
++            'vault_id' => $vault->id,
++            'author_id' => Auth::id(),
++        ]);
++
++        return response()->json([
++            'data' => $statistics,
++        ]);
++    }
+ }
+-- 
+2.54.0.windows.1
+

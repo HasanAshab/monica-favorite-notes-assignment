@@ -1,0 +1,100 @@
+From fff908f0f07bda75f2a39160e028088f7f80e8ee Mon Sep 17 00:00:00 2001
+From: Hasan Ashab <hasanashab.18205@gmail.com>
+Date: Tue, 7 Jul 2026 15:38:50 +0600
+Subject: [PATCH 20/45] feat(api): implemented favorite contact CRUD endpoints
+ in ContactFavoriteController
+
+---
+ .../Controllers/ContactFavoriteController.php | 80 +++++++++++++++++++
+ 1 file changed, 80 insertions(+)
+ create mode 100644 app/Domains/Contact/ManageContact/Api/Controllers/ContactFavoriteController.php
+
+diff --git a/app/Domains/Contact/ManageContact/Api/Controllers/ContactFavoriteController.php b/app/Domains/Contact/ManageContact/Api/Controllers/ContactFavoriteController.php
+new file mode 100644
+index 000000000..4d3bd66d0
+--- /dev/null
++++ b/app/Domains/Contact/ManageContact/Api/Controllers/ContactFavoriteController.php
+@@ -0,0 +1,80 @@
++<?php
++
++namespace App\Domains\Contact\ManageContact\Api\Controllers;
++
++use App\Domains\Contact\ManageContact\Services\ToggleFavoriteContactV2;
++use App\Http\Controllers\ApiController;
++use App\Http\Resources\ContactResource;
++use App\Models\Contact;
++use Illuminate\Support\Facades\Auth;
++use Knuckles\Scribe\Attributes\ResponseFromApiResource;
++
++/**
++ * @group Contact management
++ *
++ * @subgroup Favorites
++ */
++class ContactFavoriteController extends ApiController
++{
++    public function __construct()
++    {
++        $this->middleware('abilities:write');
++        parent::__construct();
++    }
++
++    /**
++     * Mark contact as favorite.
++     *
++     * Marks a contact as favorite.
++     */
++    #[ResponseFromApiResource(ContactResource::class, Contact::class)]
++    public function store(string $vaultId, string $contactId)
++    {
++        $contact = (new ToggleFavoriteContactV2)->execute([
++            'author_id' => Auth::user()->id,
++            'account_id' => Auth::user()->account_id,
++            'vault_id' => $vaultId,
++            'contact_id' => $contactId,
++            'is_favorite' => true,
++        ]);
++
++        return new ContactResource($contact);
++    }
++
++    /**
++     * Toggle favorite status.
++     *
++     * Toggles the favorite status of a contact.
++     */
++    #[ResponseFromApiResource(ContactResource::class, Contact::class)]
++    public function update(string $vaultId, string $contactId)
++    {
++        $contact = (new ToggleFavoriteContactV2)->execute([
++            'author_id' => Auth::user()->id,
++            'account_id' => Auth::user()->account_id,
++            'vault_id' => $vaultId,
++            'contact_id' => $contactId,
++        ]);
++
++        return new ContactResource($contact);
++    }
++
++    /**
++     * Remove favorite from contact.
++     *
++     * Removes the favorite status from a contact.
++     */
++    #[ResponseFromApiResource(ContactResource::class, Contact::class)]
++    public function destroy(string $vaultId, string $contactId)
++    {
++        $contact = (new ToggleFavoriteContactV2)->execute([
++            'author_id' => Auth::user()->id,
++            'account_id' => Auth::user()->account_id,
++            'vault_id' => $vaultId,
++            'contact_id' => $contactId,
++            'is_favorite' => false,
++        ]);
++
++        return new ContactResource($contact);
++    }
++}
+-- 
+2.54.0.windows.1
+

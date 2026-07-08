@@ -1,0 +1,25 @@
+From bfcc1c5289ea5c11ae7f706d89ad1ce4e6ee02e9 Mon Sep 17 00:00:00 2001
+From: Hasan Ashab <hasanashab.18205@gmail.com>
+Date: Tue, 7 Jul 2026 12:27:54 +0600
+Subject: [PATCH 13/45] fix(model): cast favorite field to boolean in Contact
+ model
+
+---
+ app/Models/Contact.php | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/app/Models/Contact.php b/app/Models/Contact.php
+index 194c3c829..e84ad450e 100644
+--- a/app/Models/Contact.php
++++ b/app/Models/Contact.php
+@@ -78,6 +78,7 @@ class Contact extends VCardResource
+         'listed' => 'boolean',
+         'show_quick_facts' => 'boolean',
+         'last_updated_at' => 'datetime',
++        'is_favorite' => 'boolean',
+     ];
+ 
+     /**
+-- 
+2.54.0.windows.1
+

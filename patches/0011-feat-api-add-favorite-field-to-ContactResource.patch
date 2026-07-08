@@ -1,0 +1,24 @@
+From 443d3d10faa7fd42ece7655fcfdc79b40b74ae79 Mon Sep 17 00:00:00 2001
+From: Hasan Ashab <hasanashab.18205@gmail.com>
+Date: Tue, 7 Jul 2026 11:52:41 +0600
+Subject: [PATCH 11/45] feat(api): add favorite field to ContactResource
+
+---
+ app/Http/Resources/ContactResource.php | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/app/Http/Resources/ContactResource.php b/app/Http/Resources/ContactResource.php
+index 6b45436ee..6502c992f 100644
+--- a/app/Http/Resources/ContactResource.php
++++ b/app/Http/Resources/ContactResource.php
+@@ -26,6 +26,7 @@ class ContactResource extends JsonResource
+             'maiden_name' => $this->maiden_name,
+             'name' => $this->name,
+             'listed' => $this->listed,
++            'is_favorite' => $this->is_favorite,
+             'created_at' => DateHelper::getTimestamp($this->created_at),
+             'updated_at' => DateHelper::getTimestamp($this->updated_at),
+             'links' => [
+-- 
+2.54.0.windows.1
+

@@ -1,0 +1,47 @@
+From 8d80420d75a6a3d2644d8917fa40201968ce7bc0 Mon Sep 17 00:00:00 2001
+From: Hasan Ashab <hasanashab.18205@gmail.com>
+Date: Tue, 7 Jul 2026 16:51:37 +0600
+Subject: [PATCH 33/45] refactor(controller): improved Api docs anotations
+
+---
+ .../Api/Controllers/ContactNoteController.php            | 9 ++++-----
+ 1 file changed, 4 insertions(+), 5 deletions(-)
+
+diff --git a/app/Domains/Contact/ManageContact/Api/Controllers/ContactNoteController.php b/app/Domains/Contact/ManageContact/Api/Controllers/ContactNoteController.php
+index e9370b6c1..fa87ed778 100644
+--- a/app/Domains/Contact/ManageContact/Api/Controllers/ContactNoteController.php
++++ b/app/Domains/Contact/ManageContact/Api/Controllers/ContactNoteController.php
+@@ -6,14 +6,14 @@ use App\Domains\Contact\ManageContact\Services\UpdateContactNote;
+ use App\Http\Controllers\ApiController;
+ use App\Http\Resources\ContactResource;
+ use App\Models\Contact;
++use Illuminate\Http\Request;
+ use Illuminate\Support\Facades\Auth;
+-use Illuminate\Support\Facades\Request;
+-use Knuckles\Scribe\Attributes\{BodyParam, ResponseFromApiResource};
++use Knuckles\Scribe\Attributes\ResponseFromApiResource;
+ 
+ /**
+  * @group Contact management
+  *
+- * @subgroup Note
++ * @subgroup Notes
+  */
+ class ContactNoteController extends ApiController
+ {
+@@ -24,11 +24,10 @@ class ContactNoteController extends ApiController
+     }
+ 
+     /**
+-     * Update personal note.
++     * Update contact note.
+      *
+      * Updates the personal note for a contact.
+      */
+-    #[BodyParam('personal_note', 'string', description: 'The personal note content.', required: false)]
+     #[ResponseFromApiResource(ContactResource::class, Contact::class)]
+     public function update(Request $request, string $vaultId, string $contactId)
+     {
+-- 
+2.54.0.windows.1
+

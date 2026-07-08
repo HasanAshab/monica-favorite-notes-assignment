@@ -1,0 +1,48 @@
+From fa6c2e4e23dbf0651e83538f969937af5b931ddd Mon Sep 17 00:00:00 2001
+From: Hasan Ashab <hasanashab.18205@gmail.com>
+Date: Tue, 7 Jul 2026 12:29:22 +0600
+Subject: [PATCH 14/45] fix(test): include favorite field on assertions
+
+---
+ .../ManageContact/Api/Controllers/ContactControllerTest.php   | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/tests/Unit/Domains/Contact/ManageContact/Api/Controllers/ContactControllerTest.php b/tests/Unit/Domains/Contact/ManageContact/Api/Controllers/ContactControllerTest.php
+index d81bb64b2..6d4e9bf8f 100644
+--- a/tests/Unit/Domains/Contact/ManageContact/Api/Controllers/ContactControllerTest.php
++++ b/tests/Unit/Domains/Contact/ManageContact/Api/Controllers/ContactControllerTest.php
+@@ -31,6 +31,7 @@ class ContactControllerTest extends ApiTestCase
+             'prefix' => null,
+             'suffix' => null,
+             'listed' => true,
++            'is_favorite' => false,
+         ]);
+ 
+         $vault->users()->attach($user->id, [
+@@ -52,6 +53,7 @@ class ContactControllerTest extends ApiTestCase
+                     'maiden_name' => $contact->maiden_name,
+                     'name' => 'John Doe',
+                     'listed' => true,
++                    'is_favorite' => false,
+                     'created_at' => '2018-01-01T00:00:00Z',
+                     'updated_at' => '2018-01-01T00:00:00Z',
+                     'links' => [
+@@ -169,6 +171,7 @@ class ContactControllerTest extends ApiTestCase
+             'nickname' => 'Janey',
+             'maiden_name' => 'Johnson',
+             'listed' => true,
++            'is_favorite' => false,
+         ]);
+ 
+         $vault->users()->attach($user->id, [
+@@ -189,6 +192,7 @@ class ContactControllerTest extends ApiTestCase
+                 'maiden_name' => 'Johnson',
+                 'name' => $contact->name,
+                 'listed' => true,
++                'is_favorite' => false,
+                 'created_at' => '2018-01-01T00:00:00Z',
+                 'updated_at' => '2018-01-01T00:00:00Z',
+                 'links' => [
+-- 
+2.54.0.windows.1
+

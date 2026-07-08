@@ -1,0 +1,24 @@
+From 4e30444a9d45f25623736ed00e80fd65ac198b63 Mon Sep 17 00:00:00 2001
+From: Hasan Ashab <hasanashab.18205@gmail.com>
+Date: Tue, 7 Jul 2026 16:04:48 +0600
+Subject: [PATCH 25/45] feat(model): add note field to contact
+
+---
+ app/Models/Contact.php | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/app/Models/Contact.php b/app/Models/Contact.php
+index e84ad450e..d56476ad9 100644
+--- a/app/Models/Contact.php
++++ b/app/Models/Contact.php
+@@ -65,6 +65,7 @@ class Contact extends VCardResource
+         'prefix',
+         'suffix',
+         'is_favorite',
++        'personal_note',
+     ];
+ 
+     /**
+-- 
+2.54.0.windows.1
+

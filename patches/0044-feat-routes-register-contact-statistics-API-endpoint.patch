@@ -1,0 +1,27 @@
+From 18d9b66a8579933b43e22da7da682576ae53eee4 Mon Sep 17 00:00:00 2001
+From: Hasan Ashab <hasanashab.18205@gmail.com>
+Date: Tue, 7 Jul 2026 19:56:27 +0600
+Subject: [PATCH 44/45] feat(routes): register contact statistics API endpoint
+
+---
+ routes/api.php | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/routes/api.php b/routes/api.php
+index 275626a84..91642d6d6 100644
+--- a/routes/api.php
++++ b/routes/api.php
+@@ -28,6 +28,10 @@ Route::middleware('auth:sanctum')->name('api.')->group(function () {
+ 
+     // contacts
+     Route::middleware('can:vault-viewer,vault')->group(function () {
++        // contact statistics
++        Route::get('vaults/{vault}/contacts/stats', [ContactController::class, 'stats'])
++            ->name('vaults.contacts.stats');
++
+         // favorite contacts list
+         Route::get('vaults/{vault}/contacts/favorites', [ContactController::class, 'favorites'])
+             ->name('vaults.contacts.favorites');
+-- 
+2.54.0.windows.1
+

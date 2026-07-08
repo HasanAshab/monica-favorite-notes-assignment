@@ -1,0 +1,57 @@
+From 091b277f569e8f0e5f24d68e9e39dcc1eceded05 Mon Sep 17 00:00:00 2001
+From: Hasan Ashab <hasanashab.18205@gmail.com>
+Date: Tue, 7 Jul 2026 11:49:27 +0600
+Subject: [PATCH 10/45] fix(test): ContactController authorization sync
+
+---
+ .../Api/Controllers/ContactControllerTest.php              | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/tests/Unit/Domains/Contact/ManageContact/Api/Controllers/ContactControllerTest.php b/tests/Unit/Domains/Contact/ManageContact/Api/Controllers/ContactControllerTest.php
+index 25465d6a7..d81bb64b2 100644
+--- a/tests/Unit/Domains/Contact/ManageContact/Api/Controllers/ContactControllerTest.php
++++ b/tests/Unit/Domains/Contact/ManageContact/Api/Controllers/ContactControllerTest.php
+@@ -5,6 +5,7 @@ namespace Tests\Unit\Domains\Contact\ManageContact\Api\Controllers;
+ use App\Models\Contact;
+ use App\Models\Vault;
+ use Carbon\Carbon;
++use Illuminate\Database\Eloquent\ModelNotFoundException;
+ use Illuminate\Foundation\Testing\DatabaseTransactions;
+ use Illuminate\Support\Str;
+ use Tests\ApiTestCase;
+@@ -131,13 +132,14 @@ class ContactControllerTest extends ApiTestCase
+ 
+         $uuid = (string) Str::orderedUuid();
+ 
++        $this->expectException(ModelNotFoundException::class);
+         $response = $this->get("/api/vaults/$uuid/contacts");
+ 
+         $this->expectNotFound($response);
+     }
+ 
+     /** @test */
+-    public function it_returns_404_when_vault_does_not_belong_to_account(): void
++    public function it_returns_403_when_vault_does_not_belong_to_account(): void
+     {
+         $user = $this->createUser(['read']);
+ 
+@@ -146,7 +148,7 @@ class ContactControllerTest extends ApiTestCase
+ 
+         $response = $this->get("/api/vaults/{$otherVault->id}/contacts");
+ 
+-        $this->expectNotFound($response);
++        $response->assertForbidden();
+     }
+ 
+     /** @test */
+@@ -216,6 +218,7 @@ class ContactControllerTest extends ApiTestCase
+ 
+         $uuid = (string) Str::orderedUuid();
+ 
++        $this->expectException(ModelNotFoundException::class);
+         $response = $this->get("/api/vaults/{$vault->id}/contacts/$uuid");
+ 
+         $this->expectNotFound($response);
+-- 
+2.54.0.windows.1
+

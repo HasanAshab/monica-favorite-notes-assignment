@@ -1,0 +1,48 @@
+From ac2f4110ff6ad9b74782677d397c2bf3b78d5333 Mon Sep 17 00:00:00 2001
+From: Hasan Ashab <hasanashab.18205@gmail.com>
+Date: Tue, 7 Jul 2026 16:02:36 +0600
+Subject: [PATCH 24/45] feat(migration): add personal_note column to contacts
+ table
+
+---
+ ...40_add_personal_note_to_contacts_table.php | 28 +++++++++++++++++++
+ 1 file changed, 28 insertions(+)
+ create mode 100644 database/migrations/2026_07_07_095740_add_personal_note_to_contacts_table.php
+
+diff --git a/database/migrations/2026_07_07_095740_add_personal_note_to_contacts_table.php b/database/migrations/2026_07_07_095740_add_personal_note_to_contacts_table.php
+new file mode 100644
+index 000000000..979b08971
+--- /dev/null
++++ b/database/migrations/2026_07_07_095740_add_personal_note_to_contacts_table.php
+@@ -0,0 +1,28 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    /**
++     * Run the migrations.
++     */
++    public function up(): void
++    {
++        Schema::table('contacts', function (Blueprint $table) {
++            $table->text('personal_note')->nullable();
++        });
++    }
++
++    /**
++     * Reverse the migrations.
++     */
++    public function down(): void
++    {
++        Schema::table('contacts', function (Blueprint $table) {
++            $table->dropColumn('personal_note');
++        });
++    }
++};
+-- 
+2.54.0.windows.1
+

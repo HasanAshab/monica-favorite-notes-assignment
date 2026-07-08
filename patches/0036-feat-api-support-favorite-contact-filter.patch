@@ -1,0 +1,35 @@
+From 0e992d70c5e5eb21be8f5ac7ef1f455196864146 Mon Sep 17 00:00:00 2001
+From: Hasan Ashab <hasanashab.18205@gmail.com>
+Date: Tue, 7 Jul 2026 17:00:55 +0600
+Subject: [PATCH 36/45] feat(api): support favorite contact filter
+
+---
+ .../ManageContact/Api/Controllers/ContactController.php      | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/app/Domains/Contact/ManageContact/Api/Controllers/ContactController.php b/app/Domains/Contact/ManageContact/Api/Controllers/ContactController.php
+index ec39634b6..060a8c385 100644
+--- a/app/Domains/Contact/ManageContact/Api/Controllers/ContactController.php
++++ b/app/Domains/Contact/ManageContact/Api/Controllers/ContactController.php
+@@ -31,6 +31,7 @@ class ContactController extends ApiController
+      */
+     #[QueryParam('limit', 'int', description: 'A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.', required: false, example: 10)]
+     #[QueryParam('search', 'string', description: 'Search contacts by name.', required: false, example: 'john')]
++    #[QueryParam('favorite', 'int', description: 'Filter by favorite contacts (1 for favorites only).', required: false, example: 1)]
+     #[ResponseFromApiResource(ContactResource::class, Contact::class, collection: true)]
+     public function index(Request $request, Vault $vault)
+     {
+@@ -44,6 +45,10 @@ class ContactController extends ApiController
+             $query = $vault->contacts()->where('listed', true);
+         }
+ 
++        if ($request->has('favorite') && $request->input('favorite') == 1) {
++            $query->where('is_favorite', true);
++        }
++
+         $contacts = $query->paginate($this->getLimitPerPage());
+ 
+         return ContactResource::collection($contacts);
+-- 
+2.54.0.windows.1
+
